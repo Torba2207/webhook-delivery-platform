@@ -12,7 +12,7 @@ class ModularityTests {
     @Test
     void detectsAllModules() {
         assertThat(modules.stream().map(module -> module.getIdentifier().toString()))
-                .containsExactlyInAnyOrder("endpoint", "event", "delivery");
+                .containsExactlyInAnyOrder("endpoint", "event", "delivery", "security", "web");
     }
 
     @Test
