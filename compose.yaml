@@ -29,6 +29,28 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      # The JRE image has neither curl nor wget.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /actuator/health/readiness HTTP/1.0\r\n\r\n' >&3 &&
+          grep -q '"status":"UP"' <&3
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Started only with --profile demo, see README.
+  receiver:
+    image: python:3.14-alpine
+    profiles: [demo]
+    command: ["python", "/receiver.py"]
+    init: true
+    volumes:
+      - ./demo/receiver.py:/receiver.py:ro
 
 volumes:
   postgres-data:
