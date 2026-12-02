@@ -59,7 +59,7 @@ POST   /api/v1/deliveries/{id}/retry
 
 Tests prove that:
 
-- [ ] repeating a request with the same `Idempotency-Key` does not create a second event;
+- [x] repeating a request with the same `Idempotency-Key` does not create a second event;
 - [ ] two workers never take the same delivery while its lease is valid;
 - [ ] after `500, 500, 200` the delivery is `SUCCEEDED` with 3 attempts in its history;
 - [ ] when attempts are exhausted the status is `DEAD`, and manual retry works;

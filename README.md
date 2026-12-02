@@ -2,7 +2,7 @@
 
 Reliable webhook delivery platform built with Java 25 and Spring Boot: at-least-once delivery, retries with exponential backoff, dead-letter queue and HMAC signatures.
 
-> **Work in progress.** Endpoint management is available; event ingestion and delivery are being implemented. See the [MVP scope](docs/mvp.md).
+> **Work in progress.** Endpoint management and event ingestion are available; HTTP delivery is being implemented. See the [MVP scope](docs/mvp.md).
 
 ## Stack
 
@@ -35,6 +35,18 @@ curl -H 'X-API-Key: local-development-key-do-not-use-in-production' http://local
 ```
 
 Health checks and Swagger UI are public. In Swagger UI, enter the key with the **Authorize** button.
+
+## Sending an event
+
+```bash
+curl -X POST http://localhost:8080/api/v1/events \
+  -H 'X-API-Key: local-development-key-do-not-use-in-production' \
+  -H 'Idempotency-Key: order-42-created' \
+  -H 'Content-Type: application/json' \
+  -d '{"type": "order.created", "data": {"orderId": 42}}'
+```
+
+The event and one pending delivery per subscribed endpoint are saved in a single transaction. Repeating the request with the same `Idempotency-Key` returns the original event; using the key with different content returns `422`.
 
 ## Tests
 
