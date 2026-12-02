@@ -34,6 +34,12 @@ webhooks:
     # Hard limit for a whole request. The lease must be noticeably longer.
     timeout: 10s
     lease: 60s
+    # Delays of about 10 s, 50 s, 4 min, 21 min and 1 h 44 min plus up to 20% jitter.
+    retry:
+      max-attempts: 6
+      initial-delay: 10s
+      multiplier: 5
+      jitter: 0.2
     # Enable for local development only: turns SSRF protection off.
     allow-private-addresses: ${ALLOW_PRIVATE_ADDRESSES:false}
 

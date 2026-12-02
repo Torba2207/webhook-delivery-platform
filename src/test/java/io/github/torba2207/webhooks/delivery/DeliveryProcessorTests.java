@@ -21,7 +21,7 @@ class DeliveryProcessorTests {
         EndpointTargets targets = mock();
         WebhookSender sender = mock();
         DeliveryQueue queue = mock();
-        ClaimedDelivery delivery = new ClaimedDelivery(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
+        ClaimedDelivery delivery = new ClaimedDelivery(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1, 1);
         when(targets.get(delivery.endpointId())).thenReturn(new EndpointTarget("https://example.com", "whsec_", false));
 
         new DeliveryProcessor(targets, mock(EventLookup.class), sender, queue).process(delivery);

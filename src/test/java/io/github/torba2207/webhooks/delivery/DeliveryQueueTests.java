@@ -115,9 +115,72 @@ class DeliveryQueueTests {
         List<ClaimedDelivery> deliveries = queue.claim(2, NOW, LEASE);
 
         queue.complete(deliveries.getFirst(), response(200));
-        queue.complete(deliveries.getLast(), AttemptResult.failure(NOW, Duration.ZERO, AttemptError.TIMEOUT));
+        queue.complete(
+                deliveries.getLast(), AttemptResult.failure(NOW, Duration.ZERO, AttemptError.ENDPOINT_DISABLED));
 
         assertThat(queue.claim(2, NOW.plus(LEASE.multipliedBy(10)), LEASE)).isEmpty();
+    }
+
+    @Test
+    void failedDeliveryIsRetriedAfterDelay() {
+        createDeliveries(1);
+
+        queue.complete(queue.claim(1, NOW, LEASE).getFirst(), response(500));
+
+        Delivery delivery = repository.findAll().getFirst();
+        assertThat(delivery.getStatus()).isEqualTo(DeliveryStatus.PENDING);
+        assertThat(delivery.getNextAttemptAt()).isBetween(NOW.plusSeconds(10), NOW.plusSeconds(13));
+        assertThat(queue.claim(1, NOW.plusSeconds(9), LEASE)).isEmpty();
+        assertThat(queue.claim(1, NOW.plusSeconds(13), LEASE)).hasSize(1);
+    }
+
+    @Test
+    void deliveryIsDeadAfterLastAttempt() {
+        createDeliveries(1);
+
+        assertThat(failUntilDead(NOW)).isEqualTo(6);
+    }
+
+    @Test
+    void manualRetryGivesFullSetOfAttempts() {
+        createDeliveries(1);
+        failUntilDead(NOW);
+        UUID id = repository.findAll().getFirst().getId();
+        Instant later = NOW.plus(Duration.ofDays(1));
+
+        assertThat(queue.retryDead(id, later)).isTrue();
+        assertThat(queue.retryDead(id, later)).isFalse();
+
+        assertThat(failUntilDead(later)).isEqualTo(6);
+        assertThat(queue.findAttempts(id)).extracting(DeliveryAttempt::number)
+                .containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+    }
+
+    @Test
+    void deliveryThatAlwaysCrashesWorkerBecomesDead() {
+        createDeliveries(1);
+        Instant now = NOW;
+        int claims = 0;
+        while (!queue.claim(1, now, LEASE).isEmpty()) {
+            claims++;
+            now = now.plus(LEASE);
+        }
+
+        assertThat(claims).isEqualTo(6);
+        assertThat(status()).isEqualTo(DeliveryStatus.DEAD);
+    }
+
+    /** Fails every attempt and returns how many there were. */
+    private int failUntilDead(Instant start) {
+        Instant now = start;
+        int attempts = 0;
+        while (status() != DeliveryStatus.DEAD) {
+            queue.complete(
+                    queue.claim(1, now, LEASE).getFirst(), AttemptResult.response(now, Duration.ofMillis(15), 500));
+            attempts++;
+            now = now.plus(Duration.ofHours(3));
+        }
+        return attempts;
     }
 
     private void createDeliveries(int count) {

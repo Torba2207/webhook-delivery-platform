@@ -10,6 +10,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.time.Duration;
+import java.util.Collections;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executors;
@@ -33,7 +35,9 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
     "webhooks.delivery.worker-enabled=true",
     "webhooks.delivery.poll-interval=50ms",
     "webhooks.delivery.concurrency=4",
-    "webhooks.delivery.allow-private-addresses=true"
+    "webhooks.delivery.allow-private-addresses=true",
+    "webhooks.delivery.retry.initial-delay=10ms",
+    "webhooks.delivery.retry.multiplier=1"
 })
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -42,7 +46,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 class DeliveryWorkerTests {
 
     private final Queue<String> receivedIds = new ConcurrentLinkedQueue<>();
-    private volatile int responseStatus = 200;
+    /** Statuses to answer with, then 200. */
+    private final Queue<Integer> responses = new ConcurrentLinkedQueue<>();
     private HttpServer receiver;
 
     @Autowired
@@ -60,7 +65,8 @@ class DeliveryWorkerTests {
         receiver.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         receiver.createContext("/", exchange -> {
             receivedIds.add(exchange.getRequestHeaders().getFirst("webhook-id"));
-            exchange.sendResponseHeaders(responseStatus, -1);
+            Integer status = responses.poll();
+            exchange.sendResponseHeaders(status == null ? 200 : status, -1);
             exchange.close();
         });
         receiver.start();
@@ -84,15 +90,36 @@ class DeliveryWorkerTests {
     }
 
     @Test
-    void recordsFailedAttempt() throws Exception {
-        responseStatus = 500;
+    void retriesUntilReceiverRecovers() throws Exception {
+        responses.addAll(List.of(500, 500));
         createEndpoint();
 
         sendEvent();
 
+        awaitAll(DeliveryStatus.SUCCEEDED, 1);
+        assertThat(attemptStatuses()).containsExactly(500, 500, 200);
+        assertThat(receivedIds).hasSize(3).containsOnly(receivedIds.peek());
+    }
+
+    @Test
+    void deliversDeadDeliveryAfterManualRetry() throws Exception {
+        responses.addAll(Collections.nCopies(6, 503));
+        createEndpoint();
+        sendEvent();
         awaitAll(DeliveryStatus.DEAD, 1);
-        assertThat(jdbc.sql("SELECT response_status FROM delivery_attempts").query(Integer.class).list())
-                .containsExactly(500);
+        assertThat(receivedIds).hasSize(6);
+
+        assertThat(post("/api/v1/deliveries/" + repository.findAll().getFirst().getId() + "/retry", ""))
+                .hasStatus(HttpStatus.ACCEPTED);
+
+        awaitAll(DeliveryStatus.SUCCEEDED, 1);
+        assertThat(attemptStatuses()).containsExactly(503, 503, 503, 503, 503, 503, 200);
+    }
+
+    private List<Integer> attemptStatuses() {
+        return jdbc.sql("SELECT response_status FROM delivery_attempts ORDER BY attempt_number")
+                .query(Integer.class)
+                .list();
     }
 
     private void awaitAll(DeliveryStatus status, int count) {

@@ -33,6 +33,9 @@ class Delivery {
     private DeliveryStatus status;
 
     @Column(nullable = false)
+    private int attemptCount;
+
+    @Column(nullable = false)
     private Instant nextAttemptAt;
 
     @Column(nullable = false, updatable = false)
@@ -52,6 +55,10 @@ class Delivery {
         this.createdAt = now;
     }
 
+    UUID getId() {
+        return id;
+    }
+
     UUID getEventId() {
         return eventId;
     }
@@ -62,5 +69,17 @@ class Delivery {
 
     DeliveryStatus getStatus() {
         return status;
+    }
+
+    int getAttemptCount() {
+        return attemptCount;
+    }
+
+    Instant getNextAttemptAt() {
+        return nextAttemptAt;
+    }
+
+    Instant getCreatedAt() {
+        return createdAt;
     }
 }
