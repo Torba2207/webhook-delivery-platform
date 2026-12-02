@@ -9,7 +9,7 @@ Delivery guarantee: **at-least-once**. Duplicates are possible, so receivers sho
 ## In scope
 
 1. **Endpoints:** create, view and disable; URL, event types and secret.
-2. **Event ingestion:** `202 Accepted` response, duplicate protection via `Idempotency-Key`.
+2. **Event ingestion:** `202 Accepted` response, duplicate protection via `Idempotency-Key`, request body limit of 256 KB (`413`).
 3. **Fan-out:** an event and its deliveries are created in a single transaction.
 4. **Delivery:** background worker on virtual threads, 10 s timeout, no redirects. Only `2xx` counts as success.
 5. **Retries:** up to 6 attempts with delays of about 10 s, 50 s, 4 min, 21 min and 1 h 44 min plus jitter. After that the status is `DEAD`.
@@ -68,5 +68,5 @@ Tests prove that:
 
 In addition:
 
-- [ ] the system starts with a single `docker compose up` command;
+- [x] the system starts with a single `docker compose up` command;
 - [ ] CI is green.
