@@ -20,11 +20,21 @@ Database in Docker, application from sources (requires JDK 25):
 
 ```bash
 docker compose up -d postgres
-./gradlew bootRun
+API_KEY=$(openssl rand -hex 32) ./gradlew bootRun
 ```
 
 - Health: http://localhost:8080/actuator/health
 - Swagger UI: http://localhost:8080/swagger-ui.html
+
+## Authentication
+
+Every `/api/**` request needs the API key in the `X-API-Key` header. The key is read from the `API_KEY` environment variable and must be at least 32 characters long; without it the application does not start. Docker Compose falls back to a local development key:
+
+```bash
+curl -H 'X-API-Key: local-development-key-do-not-use-in-production' http://localhost:8080/api/v1/endpoints
+```
+
+Health checks and Swagger UI are public. In Swagger UI, enter the key with the **Authorize** button.
 
 ## Tests
 
