@@ -22,6 +22,7 @@ services:
       DB_USER: webhooks
       DB_PASSWORD: webhooks
       # Local default only, set API_KEY in the environment or in .env for anything else.
+      ALLOW_PRIVATE_ADDRESSES: ${ALLOW_PRIVATE_ADDRESSES:-false}
       API_KEY: ${API_KEY:-local-development-key-do-not-use-in-production}
     ports:
       - "127.0.0.1:8080:8080"

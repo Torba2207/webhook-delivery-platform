@@ -26,6 +26,16 @@ server:
 webhooks:
   security:
     api-key: ${API_KEY:}
+  delivery:
+    worker-enabled: true
+    poll-interval: 500ms
+    # Number of simultaneous HTTP requests per application instance.
+    concurrency: 50
+    # Hard limit for a whole request. The lease must be noticeably longer.
+    timeout: 10s
+    lease: 60s
+    # Enable for local development only: turns SSRF protection off.
+    allow-private-addresses: ${ALLOW_PRIVATE_ADDRESSES:false}
 
 management:
   endpoints:
