@@ -61,8 +61,8 @@ Tests prove that:
 
 - [x] repeating a request with the same `Idempotency-Key` does not create a second event;
 - [x] two workers never take the same delivery while its lease is valid;
-- [ ] after `500, 500, 200` the delivery is `SUCCEEDED` with 3 attempts in its history;
-- [ ] when attempts are exhausted the status is `DEAD`, and manual retry works;
+- [x] after `500, 500, 200` the delivery is `SUCCEEDED` with 3 attempts in its history;
+- [x] when attempts are exhausted the status is `DEAD`, and manual retry works;
 - [x] a delivery with an expired lease is picked up again;
 - [x] the signature can be verified, and requests to internal addresses are blocked.
 

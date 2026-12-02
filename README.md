@@ -2,7 +2,7 @@
 
 Reliable webhook delivery platform built with Java 25 and Spring Boot: at-least-once delivery, retries with exponential backoff, dead-letter queue and HMAC signatures.
 
-> **Work in progress.** Events are accepted and delivered over HTTP; retries and the deliveries API are being implemented, so for now a failed delivery is not retried. See the [MVP scope](docs/mvp.md).
+> **Work in progress.** Events are accepted, delivered over HTTP and retried on failure; the remaining MVP items are being finished. See the [MVP scope](docs/mvp.md).
 
 ## Stack
 
@@ -53,6 +53,17 @@ The event and one pending delivery per subscribed endpoint are saved in a single
 Requests follow the [Standard Webhooks](https://www.standardwebhooks.com/) specification: the `webhook-id`, `webhook-timestamp` and `webhook-signature` headers and a JSON body with `type`, `timestamp` and `data`. Any `2xx` response within 10 seconds counts as success.
 
 Deliveries to non-public addresses are blocked. To test with a receiver on your own machine, start the platform with `ALLOW_PRIVATE_ADDRESSES=true`.
+
+## Retries
+
+A failed delivery is attempted up to 6 times, with delays of about 10 s, 50 s, 4 min, 21 min and 1 h 44 min plus jitter. After that it becomes `DEAD` and can be retried manually, which gives it a full set of attempts again:
+
+```bash
+curl -H 'X-API-Key: local-development-key-do-not-use-in-production' 'http://localhost:8080/api/v1/deliveries?status=DEAD'
+curl -X POST -H 'X-API-Key: local-development-key-do-not-use-in-production' http://localhost:8080/api/v1/deliveries/{id}/retry
+```
+
+`GET /api/v1/deliveries/{id}/attempts` shows the attempt history.
 
 ## Tests
 
