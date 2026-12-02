@@ -2,7 +2,7 @@
 
 Reliable webhook delivery platform built with Java 25 and Spring Boot: at-least-once delivery, retries with exponential backoff, dead-letter queue and HMAC signatures.
 
-> **Work in progress.** The project skeleton is in place; the features above are being implemented. See the [MVP scope](docs/mvp.md).
+> **Work in progress.** Endpoint management is available; event ingestion and delivery are being implemented. See the [MVP scope](docs/mvp.md).
 
 ## Stack
 
