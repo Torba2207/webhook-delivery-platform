@@ -1,4 +1,4 @@
-package io.github.torba2207.webhooks.endpoint;
+package io.github.torba2207.webhooks.event;
 
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
@@ -16,10 +16,10 @@ import java.lang.annotation.Target;
 @Size(max = 128)
 @Pattern(regexp = "[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*")
 @ReportAsSingleViolation
-@Target(ElementType.TYPE_USE)
+@Target({ElementType.FIELD, ElementType.TYPE_USE})
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = {})
-@interface EventType {
+public @interface EventType {
 
     String message() default "must be a dot-separated name of at most 128 letters, digits and underscores";
 

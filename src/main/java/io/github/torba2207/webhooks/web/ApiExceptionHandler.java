@@ -12,6 +12,7 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -62,7 +63,8 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         if (result instanceof ParameterErrors errors) {
             return fromBody(errors);
         }
-        String name = result.getMethodParameter().getParameterName();
+        RequestHeader header = result.getMethodParameter().getParameterAnnotation(RequestHeader.class);
+        String name = header != null ? header.name() : result.getMethodParameter().getParameterName();
         return result.getResolvableErrors().stream()
                 .map(error -> new InvalidField(name, error.getDefaultMessage()));
     }

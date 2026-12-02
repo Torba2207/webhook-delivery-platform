@@ -7,7 +7,6 @@ import com.jayway.jsonpath.JsonPath;
 import io.github.torba2207.webhooks.TestcontainersConfiguration;
 import java.util.List;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,6 +18,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @WithMockUser
+@Sql(statements = "TRUNCATE endpoints, events CASCADE")
 class EndpointApiTests {
 
     private static final String VALID_REQUEST = """
@@ -37,11 +38,6 @@ class EndpointApiTests {
 
     @Autowired
     private EndpointRepository repository;
-
-    @BeforeEach
-    void cleanUp() {
-        repository.deleteAll();
-    }
 
     @Test
     void createsEnabledEndpointAndReturnsSecret() throws Exception {

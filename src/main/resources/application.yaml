@@ -4,6 +4,10 @@ spring:
   autoconfigure:
     # Clients authenticate with an API key only, so no default user is needed.
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  jackson:
+    deserialization:
+      # Event data must keep its numbers exactly as the client sent them.
+      use-big-decimal-for-floats: true
   threads:
     virtual:
       enabled: true

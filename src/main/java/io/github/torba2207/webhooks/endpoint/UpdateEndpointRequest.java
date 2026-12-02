@@ -1,5 +1,6 @@
 package io.github.torba2207.webhooks.endpoint;
 
+import io.github.torba2207.webhooks.event.EventType;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
