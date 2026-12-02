@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: webhook-delivery-platform
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/webhooks}
+    username: ${DB_USER:webhooks}
+    password: ${DB_PASSWORD:webhooks}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
