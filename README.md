@@ -2,7 +2,7 @@
 
 Reliable webhook delivery platform built with Java 25 and Spring Boot: at-least-once delivery, retries with exponential backoff, dead-letter queue and HMAC signatures.
 
-> **Work in progress.** Endpoint management and event ingestion are available; HTTP delivery is being implemented. See the [MVP scope](docs/mvp.md).
+> **Work in progress.** Events are accepted and delivered over HTTP; retries and the deliveries API are being implemented, so for now a failed delivery is not retried. See the [MVP scope](docs/mvp.md).
 
 ## Stack
 
@@ -48,6 +48,12 @@ curl -X POST http://localhost:8080/api/v1/events \
 
 The event and one pending delivery per subscribed endpoint are saved in a single transaction. Repeating the request with the same `Idempotency-Key` returns the original event; using the key with different content returns `422`.
 
+## Receiving webhooks
+
+Requests follow the [Standard Webhooks](https://www.standardwebhooks.com/) specification: the `webhook-id`, `webhook-timestamp` and `webhook-signature` headers and a JSON body with `type`, `timestamp` and `data`. Any `2xx` response within 10 seconds counts as success.
+
+Deliveries to non-public addresses are blocked. To test with a receiver on your own machine, start the platform with `ALLOW_PRIVATE_ADDRESSES=true`.
+
 ## Tests
 
 Docker must be running, integration tests use Testcontainers.
@@ -60,3 +66,4 @@ Docker must be running, integration tests use Testcontainers.
 
 - [MVP scope](docs/mvp.md)
 - [ADR 0001: PostgreSQL as the delivery queue](docs/adr/0001-postgres-as-queue.md)
+- [ADR 0002: Apache HttpClient for webhook delivery](docs/adr/0002-apache-httpclient-for-delivery.md)
