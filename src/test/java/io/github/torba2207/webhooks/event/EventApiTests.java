@@ -162,6 +162,26 @@ class EventApiTests {
     }
 
     @Test
+    void acceptsLargeEventWithinLimit() {
+        assertThat(post(requestWithText(250 * 1024), "key-1")).hasStatus(HttpStatus.ACCEPTED);
+        assertThat(post(requestWithText(250 * 1024), "key-1")).hasStatus(HttpStatus.ACCEPTED);
+        assertThat(countEvents()).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {300 * 1024, 5 * 1024 * 1024})
+    void rejectsTooLargeRequest(int size) {
+        assertThat(post(requestWithText(size), null))
+                .hasStatus(HttpStatus.CONTENT_TOO_LARGE)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(countEvents()).isZero();
+    }
+
+    private static String requestWithText(int size) {
+        return "{\"type\": \"order.created\", \"data\": {\"text\": \"" + "a".repeat(size) + "\"}}";
+    }
+
+    @Test
     void returnsNotFoundForUnknownEvent() {
         assertThat(mvc.get().uri("/api/v1/events/{id}", UUID.randomUUID())).hasStatus(HttpStatus.NOT_FOUND);
     }

@@ -8,6 +8,11 @@ spring:
     deserialization:
       # Event data must keep its numbers exactly as the client sent them.
       use-big-decimal-for-floats: true
+    factory:
+      constraints:
+        read:
+          # 256 KB. Checked while reading, so an oversized request body is never loaded completely.
+          max-document-length: 262144
   threads:
     virtual:
       enabled: true
